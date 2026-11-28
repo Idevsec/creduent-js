@@ -12,7 +12,7 @@ export interface CreduentVerifyOptions {
  * Creates a verification handler compatible with LangChain JS/TS tool execution.
  * Normalizes tool reversibility class at entry boundary, then verifies the target agent URI.
  *
- * @param agentUri - The target Creduent agent URI (agent://namespace/name)
+ * @param agentUri - The target Creduent agent URI (creduent://namespace/name)
  * @param options - Execution options (strict mode throws error on failed verification)
  */
 export async function verifyCreduentAgent(

@@ -8,7 +8,7 @@ import { verify } from "../verify.js";
 export const creduentVerifyToolDefinition = {
     description: "Verifies the cryptographic identity of an external AI agent using the Creduent protocol.",
     parameters: z.object({
-        agentUri: z.string().describe("The Creduent URI of the agent to verify, e.g. agent://namespace/name"),
+        agentUri: z.string().describe("The Creduent URI of the agent to verify, e.g. creduent://namespace/name"),
     }),
     execute: async ({ agentUri }: { agentUri: string }) => {
         try {

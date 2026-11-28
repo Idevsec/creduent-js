@@ -480,6 +480,39 @@ describe("Path Traversal & Owner Scheme Hardening", () => {
         const isLocal = await verifyDnssec("localhost");
         assert.equal(isLocal, false);
     });
+
+    test("resolveTarget prioritizes creduent.json and falls back to agent.json on 404", async () => {
+        const { doc } = buildSignedV2Doc({
+            identity: {
+                agent_id: "creduent://example/bot",
+                owner: "mailto:admin@example.com",
+                keys: [{ public_key: "ed25519:dummy", status: "active" }],
+                endpoint: "https://example.com",
+            },
+        });
+        const calls = [];
+        const origFetch = globalThis.fetch;
+        globalThis.fetch = async (url) => {
+            calls.push(url);
+            if (url.endsWith("/.well-known/creduent.json")) {
+                return new Response("Not Found", { status: 404, statusText: "Not Found" });
+            }
+            return new Response(JSON.stringify(doc), {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+            });
+        };
+        try {
+            const resolved = await resolveTarget("example.com", false);
+            assert.equal(resolved.identity.agent_id, "creduent://example/bot");
+            assert.deepEqual(calls, [
+                "https://example.com/.well-known/creduent.json",
+                "https://example.com/.well-known/agent.json",
+            ]);
+        } finally {
+            globalThis.fetch = origFetch;
+        }
+    });
 });
 
 
