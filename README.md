@@ -54,7 +54,7 @@ The primary use case is to fetch an agent document and validate its Ed25519 sign
 ```typescript
 import { verify } from "@idevsec/creduent";
 
-const result = await verify("agent://idevsec/steward");
+const result = await verify("creduent://idevsec/steward");
 
 if (result.valid) {
     console.log("Agent ID:", result.agent_id);
@@ -81,15 +81,15 @@ console.log(result.valid); // true | false
 
 ### Resolve a Target
 
-Resolve an `agent://` URI, a domain, or a direct HTTPS URL to its `agent.json` document:
+Resolve an `creduent://` URI, a domain, or a direct HTTPS URL to its `agent.json` document:
 
 ```typescript
 import { resolveTarget } from "@idevsec/creduent";
 
 // Resolves via registry: https://creduent.idevsec.com/attest/<uri>
-const doc = await resolveTarget("agent://idevsec/steward");
+const doc = await resolveTarget("creduent://idevsec/steward");
 
-// Resolves via .well-known: https://example.com/.well-known/agent.json
+// Resolves via .well-known: https://example.com/.well-known/creduent.json
 const doc2 = await resolveTarget("example.com");
 ```
 
@@ -99,9 +99,9 @@ const doc2 = await resolveTarget("example.com");
 import { registerAgent } from "@idevsec/creduent";
 
 const record = await registerAgent({
-    agent_id: "agent://myorg/mybot",
+    agent_id: "creduent://myorg/mybot",
     domain: "myorg.com",
-    agent_json_url: "https://myorg.com/.well-known/agent.json",
+    agent_json_url: "https://myorg.com/.well-known/creduent.json",
     metadata: { env: "production" },
 });
 
@@ -113,7 +113,7 @@ console.log("Registered:", record.agent_id);
 ```javascript
 const { verify } = require("@idevsec/creduent");
 
-verify("agent://idevsec/steward")
+verify("creduent://idevsec/steward")
     .then((result) => {
         console.log(result.valid);
     })
@@ -163,7 +163,7 @@ const workflow = new StateGraph<State>({
 ```typescript
 import { verifyCreduentAgent } from "@idevsec/creduent";
 
-const result = await verifyCreduentAgent("agent://idevsec/steward", { strict: true });
+const result = await verifyCreduentAgent("creduent://idevsec/steward", { strict: true });
 console.log("Verified:", result.verified);
 ```
 
@@ -172,7 +172,7 @@ console.log("Verified:", result.verified);
 ```typescript
 import { verifyLlamaIndexAgent } from "@idevsec/creduent";
 
-const result = await verifyLlamaIndexAgent("agent://idevsec/steward");
+const result = await verifyLlamaIndexAgent("creduent://idevsec/steward");
 console.log("LlamaIndex Verified:", result.verified);
 ```
 
@@ -198,7 +198,7 @@ If any active key produces a valid signature, the result is `valid: true`. The r
 Performs full cryptographic verification of an agent document.
 
 - **Parameters**:
-    - `target` (`string | AgentDocument`): An `agent://` URI, domain, HTTPS URL, or a pre-fetched document object.
+    - `target` (`string | AgentDocument`): An `creduent://` URI, domain, HTTPS URL, or a pre-fetched document object.
 - **Returns**: `Promise<VerifyResult>`
 
 ---
@@ -208,7 +208,7 @@ Performs full cryptographic verification of an agent document.
 Resolves a target string to an `AgentDocument` without verifying the signature.
 
 - **Parameters**:
-    - `target` (`string`): `agent://` URI, domain, or HTTPS URL.
+    - `target` (`string`): `creduent://` URI, domain, or HTTPS URL.
 - **Returns**: `Promise<AgentDocument>`
 
 Set the `CREDUENT_REGISTRY_URL` environment variable to override the default registry (`https://creduent.idevsec.com`).
@@ -220,7 +220,7 @@ Set the `CREDUENT_REGISTRY_URL` environment variable to override the default reg
 Resolves the complete registry attestation record for the given agent URI.
 
 - **Parameters**:
-    - `uri` (`string`): The canonical `agent://` URI.
+    - `uri` (`string`): The canonical `creduent://` URI.
     - `options` (`ClientOptions`, optional): Configuration options.
 - **Returns**: `Promise<AgentRecord>`
 
@@ -242,7 +242,7 @@ Registers an AI agent's identity with the Creduent registry.
 Checks whether an agent's attestation status is active and valid (`verified` or `trusted`). Cleanly returns `false` on HTTP 404 and HTTP 410 (revoked) instead of throwing, allowing hosts to fail-closed gracefully.
 
 - **Parameters**:
-    - `uri` (`string`): The canonical `agent://` URI.
+    - `uri` (`string`): The canonical `creduent://` URI.
     - `options` (`ClientOptions`, optional)
 - **Returns**: `Promise<boolean>`
 
@@ -305,8 +305,8 @@ import { signDelegation, verifyDelegationChain, signPopHeader } from "@idevsec/c
 // 1. Delegator issues a CDT to a child agent
 const cdt = signDelegation({
     delegatorPrivateKeyPem: parentPem,
-    delegatorUri: "agent://corp/orchestrator",
-    delegateUri: "agent://corp/child",
+    delegatorUri: "creduent://corp/orchestrator",
+    delegateUri: "creduent://corp/child",
     delegatePublicKey: "ed25519:<child_pubkey>",
     constraints: {
         allowed_capabilities: ["scan", "query"],
@@ -333,7 +333,7 @@ const result = await verifyDelegationChain({
     popTimestamp: timestamp,
     httpMethod: "POST",
     uriPath: "/api/tools/search",
-    trustedPublicKeys: { "agent://corp/orchestrator": "ed25519:<parent_pubkey>" },
+    trustedPublicKeys: { "creduent://corp/orchestrator": "ed25519:<parent_pubkey>" },
 });
 
 console.log("Delegation verified:", result.valid);
@@ -400,10 +400,10 @@ const valid = await verifySignature(
 
 ### `agentToDid(agentUri, scheme?)`
 
-Converts an `agent://` URI into a standard Decentralized Identifier string (`did:creduent` or `did:web`).
+Converts an `creduent://` URI into a standard Decentralized Identifier string (`did:creduent` or `did:web`).
 
 - **Parameters**:
-    - `agentUri` (`string`): The canonical `agent://` URI.
+    - `agentUri` (`string`): The canonical `creduent://` URI.
     - `scheme` (`"creduent" | "web"`, optional): Target DID scheme. Defaults to `"creduent"`.
 - **Returns**: `string`
 
@@ -411,7 +411,7 @@ Converts an `agent://` URI into a standard Decentralized Identifier string (`did
 
 ### `didToAgent(didUri)`
 
-Converts a `did:creduent` or `did:web` identifier string back to an `agent://` URI.
+Converts a `did:creduent` or `did:web` identifier string back to an `creduent://` URI.
 
 - **Parameters**:
     - `didUri` (`string`): The DID identifier.
@@ -528,7 +528,7 @@ interface DiscoveryResult {
 
 | Variable                | Default                        | Description                                               |
 | :---------------------- | :----------------------------- | :-------------------------------------------------------- |
-| `CREDUENT_REGISTRY_URL` | `https://creduent.idevsec.com` | Override the registry used for `agent://` URI resolution. |
+| `CREDUENT_REGISTRY_URL` | `https://creduent.idevsec.com` | Override the registry used for `creduent://` URI resolution. |
 
 ---
 
