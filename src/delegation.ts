@@ -47,11 +47,11 @@ export function signDelegation(params: {
         issuedAt,
     } = params;
 
-    if (!delegatorUri?.startsWith("agent://")) {
-        throw new Error("delegatorUri must be a valid 'agent://' URI");
+    if (!delegatorUri?.startsWith("creduent://") && !delegatorUri?.startsWith("agent://")) {
+        throw new Error("delegatorUri must be a valid 'creduent://' (or legacy 'agent://') URI");
     }
-    if (!delegateUri?.startsWith("agent://")) {
-        throw new Error("delegateUri must be a valid 'agent://' URI");
+    if (!delegateUri?.startsWith("creduent://") && !delegateUri?.startsWith("agent://")) {
+        throw new Error("delegateUri must be a valid 'creduent://' (or legacy 'agent://') URI");
     }
     if (!delegatePublicKey?.startsWith("ed25519:")) {
         throw new Error("delegatePublicKey must be in 'ed25519:<base64>' format");

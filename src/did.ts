@@ -20,17 +20,21 @@ export interface DidOptions {
 }
 
 /**
- * Converts a Creduent agent:// URI into a W3C DID URI (did:creduent or did:web).
+ * Converts a Creduent creduent:// (or legacy agent://) URI into a W3C DID URI (did:creduent or did:web).
  */
 export function agentToDid(agentId: string, options?: DidOptions): string {
-  if (!agentId.startsWith("agent://")) {
-    throw new Error(`Invalid agent_id scheme: ${agentId}. Expected 'agent://...'`);
+  let rawPath: string;
+  if (agentId.startsWith("creduent://")) {
+    rawPath = agentId.slice(11).replace(/^\/+|\/+$/g, "");
+  } else if (agentId.startsWith("agent://")) {
+    rawPath = agentId.slice(8).replace(/^\/+|\/+$/g, "");
+  } else {
+    throw new Error(`Invalid agent_id scheme: ${agentId}. Expected 'creduent://...' (or legacy 'agent://...')`);
   }
 
-  const rawPath = agentId.slice(8).replace(/^\/+|\/+$/g, "");
   const parts = rawPath.split("/");
   if (parts.length !== 2 || !parts[0] || !parts[1]) {
-    throw new Error(`Invalid agent_id format: ${agentId}. Expected 'agent://namespace/name'`);
+    throw new Error(`Invalid agent_id format: ${agentId}. Expected 'creduent://namespace/name'`);
   }
 
   const [namespace, name] = parts;
@@ -48,14 +52,14 @@ export function agentToDid(agentId: string, options?: DidOptions): string {
 }
 
 /**
- * Parses a did:creduent or did:web URI back into a Creduent agent:// URI.
+ * Parses a did:creduent or did:web URI back into a Creduent URI.
  */
-export function didToAgent(didUri: string): string {
+export function didToAgent(didUri: string, scheme: "creduent" | "agent" = "creduent"): string {
   if (didUri.startsWith("did:creduent:")) {
     const parts = didUri.slice(13).split(":");
     if (parts.length >= 2) {
       const [namespace, name] = parts;
-      return `agent://${namespace}/${name}`;
+      return `${scheme}://${namespace}/${name}`;
     }
     throw new Error(`Invalid did:creduent format: ${didUri}`);
   } else if (didUri.startsWith("did:web:")) {
@@ -64,11 +68,11 @@ export function didToAgent(didUri: string): string {
       const name = parts[parts.length - 1];
       const domain = parts[0];
       const namespace = domain.split(".")[0];
-      return `agent://${namespace}/${name}`;
+      return `${scheme}://${namespace}/${name}`;
     } else if (parts.length >= 2) {
       const namespace = parts[0].split(".")[0];
       const name = parts[parts.length - 1];
-      return `agent://${namespace}/${name}`;
+      return `${scheme}://${namespace}/${name}`;
     }
     throw new Error(`Invalid did:web format: ${didUri}`);
   }

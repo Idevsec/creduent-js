@@ -270,5 +270,26 @@ describe("CDT Delegation & Proof-of-Possession (CREDUENT-007)", () => {
         assert.equal(denied.valid, false);
         assert.equal(denied.errorCode, "CDT_CONSTRAINT_VIOLATION");
     });
+
+    test("signDelegation and verifyDelegationChain support creduent:// URIs", async () => {
+        const root = makeKeypair();
+        const child = makeKeypair();
+
+        const cdt = signDelegation({
+            delegatorPrivateKeyPem: root.pem,
+            delegatorUri: "creduent://corp/parent",
+            delegateUri: "creduent://corp/child",
+            delegatePublicKey: child.pubStr,
+            constraints: { allowed_capabilities: ["scan"] },
+        });
+
+        const res = await verifyDelegationChain({
+            cdtChain: [cdt],
+            trustedPublicKeys: { "creduent://corp/parent": root.pubStr },
+        });
+        assert.equal(res.valid, true);
+        assert.equal(res.rootDelegator, "creduent://corp/parent");
+        assert.equal(res.leafDelegate, "creduent://corp/child");
+    });
 });
 

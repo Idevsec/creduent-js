@@ -73,7 +73,10 @@ export async function resolveTarget(target: string, useCache: boolean = true): P
 
     let url = target;
 
-    if (target.startsWith("agent://")) {
+    if (target.startsWith("creduent://") || target.startsWith("agent://")) {
+        const isCreduent = target.startsWith("creduent://");
+        const wellKnownFile = isCreduent ? "creduent.json" : "agent.json";
+        const prefixLen = isCreduent ? 11 : 8;
         // @ts-ignore
         const envUrl = typeof process !== "undefined" && process.env ? process.env.CREDUENT_REGISTRY_URL : undefined;
         const registryUrl = envUrl || DEFAULT_REGISTRY_URL;
@@ -86,9 +89,12 @@ export async function resolveTarget(target: string, useCache: boolean = true): P
                 const domain = attestation.domain;
                 if (domain) {
                     const scheme = domain.includes("localhost") || domain.includes("127.0.0.1") ? "http" : "https";
-                    url = `${scheme}://${domain}/.well-known/agent.json`;
+                    url = `${scheme}://${domain}/.well-known/${wellKnownFile}`;
 
-                    const finalRes = await fetch(url);
+                    let finalRes = await fetch(url);
+                    if (finalRes.status === 404 && url.endsWith("/.well-known/creduent.json")) {
+                        finalRes = await fetch(url.slice(0, -"creduent.json".length) + "agent.json");
+                    }
                     if (finalRes.ok) {
                         const doc = (await finalRes.json()) as AgentDocument;
                         if (useCache) {
@@ -103,15 +109,18 @@ export async function resolveTarget(target: string, useCache: boolean = true): P
         }
 
         // Fallback to default namespace resolution
-        const namespace = target.substring(8).split("/")[0];
-        url = `https://api.${namespace}.ai/.well-known/agent.json`;
+        const namespace = target.substring(prefixLen).split("/")[0];
+        url = `https://api.${namespace}.ai/.well-known/${wellKnownFile}`;
     } else if (!target.startsWith("http")) {
-        url = `https://${target}/.well-known/agent.json`;
+        url = `https://${target}/.well-known/creduent.json`;
     }
 
-    const res = await fetch(url);
+    let res = await fetch(url);
+    if (res.status === 404 && url.endsWith("/.well-known/creduent.json")) {
+        res = await fetch(url.slice(0, -"creduent.json".length) + "agent.json");
+    }
     if (!res.ok) {
-        throw new Error(`Failed to fetch agent.json: ${res.statusText}`);
+        throw new Error(`Failed to fetch creduent.json: ${res.statusText}`);
     }
 
     const doc = (await res.json()) as AgentDocument;

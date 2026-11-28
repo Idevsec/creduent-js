@@ -32,16 +32,21 @@ export class AgentNotFoundError extends CreduentError {
 }
 
 /**
- * Normalizes an agent URI to ensure it follows the canonical 'agent://<domain>/<path>' format.
+ * Normalizes an agent URI to ensure it follows the canonical 'creduent://<domain>/<path>' format
+ * while preserving legacy 'agent://' URIs for backward compatibility.
  */
 function normalizeAgentUri(uri: string): string {
     let cleaned = uri.trim();
-    if (cleaned.startsWith("agent:/") && !cleaned.startsWith("agent://")) {
+    if (cleaned.startsWith("creduent:/") && !cleaned.startsWith("creduent://")) {
+        cleaned = "creduent://" + cleaned.substring(10);
+    } else if (cleaned.startsWith("creduent:") && !cleaned.startsWith("creduent://") && !cleaned.startsWith("creduent:/")) {
+        cleaned = "creduent://" + cleaned.substring(9);
+    } else if (cleaned.startsWith("agent:/") && !cleaned.startsWith("agent://")) {
         cleaned = "agent://" + cleaned.substring(7);
     } else if (cleaned.startsWith("agent:") && !cleaned.startsWith("agent://") && !cleaned.startsWith("agent:/")) {
         cleaned = "agent://" + cleaned.substring(6);
-    } else if (!cleaned.startsWith("agent://")) {
-        cleaned = "agent://" + cleaned;
+    } else if (!cleaned.startsWith("creduent://") && !cleaned.startsWith("agent://")) {
+        cleaned = "creduent://" + cleaned;
     }
     return cleaned;
 }
@@ -72,7 +77,8 @@ async function request<T>(url: string, method: "GET" | "POST", body?: any, optio
     }
 
     if (response.status === 404) {
-        throw new AgentNotFoundError(url.substring(url.indexOf("agent:")));
+        const uriStart = url.includes("creduent:") ? url.indexOf("creduent:") : url.indexOf("agent:");
+        throw new AgentNotFoundError(uriStart >= 0 ? url.substring(uriStart) : url);
     }
 
     const text = await response.text();
