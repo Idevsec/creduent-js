@@ -67,13 +67,13 @@ if (result.valid) {
 
 ### Verify from a Raw Document
 
-If you already have the `agent.json` document in memory:
+If you already have the `creduent.json` (or legacy `agent.json`) document in memory:
 
 ```typescript
 import { verify } from "@idevsec/creduent";
 import type { AgentDocument } from "@idevsec/creduent";
 
-const doc: AgentDocument = {/* your agent.json object */};
+const doc: AgentDocument = {/* your creduent.json object */};
 const result = await verify(doc);
 
 console.log(result.valid); // true | false
@@ -81,7 +81,7 @@ console.log(result.valid); // true | false
 
 ### Resolve a Target
 
-Resolve an `creduent://` URI, a domain, or a direct HTTPS URL to its `agent.json` document:
+Resolve a `creduent://` URI (IANA CRI Scheme Number 1045), a domain, or a direct HTTPS URL to its `creduent.json` (or legacy `agent.json`) document:
 
 ```typescript
 import { resolveTarget } from "@idevsec/creduent";
@@ -182,7 +182,7 @@ console.log("LlamaIndex Verified:", result.verified);
 
 `verify()` performs a 4-step cryptographic check locally:
 
-1. **Resolve**: Fetches the `agent.json` document from the registry or `.well-known` endpoint.
+1. **Resolve**: Fetches the `creduent.json` document (with legacy `agent.json` fallback) from the registry or `.well-known` endpoint.
 2. **Schema check**: Validates required fields (`version`, `agent_id`, `capabilities`, `signature`).
 3. **Canonicalize**: Removes the `signature` field and applies RFC 8785 JCS serialization.
 4. **Verify**: Validates the Ed25519 signature against all declared active public keys using `globalThis.crypto.subtle`.
@@ -198,7 +198,7 @@ If any active key produces a valid signature, the result is `valid: true`. The r
 Performs full cryptographic verification of an agent document.
 
 - **Parameters**:
-    - `target` (`string | AgentDocument`): An `creduent://` URI, domain, HTTPS URL, or a pre-fetched document object.
+    - `target` (`string | AgentDocument`): A `creduent://` URI, domain, HTTPS URL, or a pre-fetched document object.
 - **Returns**: `Promise<VerifyResult>`
 
 ---
@@ -212,6 +212,8 @@ Resolves a target string to an `AgentDocument` without verifying the signature.
 - **Returns**: `Promise<AgentDocument>`
 
 Set the `CREDUENT_REGISTRY_URL` environment variable to override the default registry (`https://creduent.idevsec.com`).
+
+> **CI & Supply-Chain Security:** Contributions require DCO sign-off (`git commit -s`, enforced via `.github/workflows/dco.yml`), and releases are published to npm via credential-free GitHub OIDC Trusted Publishing with Sigstore provenance (`.github/workflows/release.yml`).
 
 ---
 

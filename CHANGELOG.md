@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [Unreleased]
+
+### Added
+- **OIDC Trusted Publishing & Sigstore Provenance (`release.yml`)**: Added GitHub Actions workflow `.github/workflows/release.yml` to publish `@idevsec/creduent` to npm with `--provenance` via OIDC on `v*` tags.
+- **Automated DCO Enforcement (`dco.yml`)**: Added `.github/workflows/dco.yml` to verify `Signed-off-by` trailers on all `main` pushes and pull requests.
+
+### Changed
+- **Documentation**: Updated `README.md` to reference `creduent.json` (with legacy `agent.json` fallback), the IANA-registered `creduent://` URI scheme (CRI Scheme Number 1045), and CI/supply-chain workflows.
+
 ## [2.4.1] - 2026-11-28
 
 ### Added
